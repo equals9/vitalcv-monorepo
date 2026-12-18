@@ -4,13 +4,13 @@
  * where you left off → what changed → consent → clocks. The action is
  * always above changes, in the model and in the component.
  */
-import { daysUntil, deriveEvidenceStatus, pickNextAction } from "./task-engine.ts";
-import type { Snoozes } from "./task-engine.ts";
-import { EVIDENCE_STATUS_LABEL } from "./types.ts";
+import { daysUntil, deriveEvidenceStatus, pickNextAction } from "./task-engine";
+import type { Snoozes } from "./task-engine";
+import { EVIDENCE_STATUS_LABEL } from "./types";
 import type {
   Clock, ClinicianRecord, ConsentSummary, EvidenceStatus, FactGroup,
   NextAction, RecordChange, RecordFact, ResumeState,
-} from "./types.ts";
+} from "./types";
 
 export interface TodayModel {
   standOneLine: string;

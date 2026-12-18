@@ -1,5 +1,5 @@
-import type { RecordModel } from "../../lib/vitalcv-claim/today.ts";
-import { FourDoors } from "./FourDoors.tsx";
+import type { RecordModel } from "../../lib/vitalcv-claim/today";
+import { FourDoors } from "./FourDoors";
 
 /** Record hierarchy: facts with source + dates, gaps in the open,
  *  not-checked named as not checked. No bare "Verified" anywhere. */

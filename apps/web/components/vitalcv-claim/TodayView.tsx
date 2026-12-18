@@ -1,6 +1,6 @@
 import Link from "next/link";
-import type { TodayModel } from "../../lib/vitalcv-claim/today.ts";
-import { FourDoors } from "./FourDoors.tsx";
+import type { TodayModel } from "../../lib/vitalcv-claim/today";
+import { FourDoors } from "./FourDoors";
 
 /** Today: stand (one line) -> one next action -> left off -> changes ->
  *  consent -> clocks. The action is above changes by construction. */

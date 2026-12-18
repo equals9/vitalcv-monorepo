@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { Door } from "../../lib/vitalcv-claim/types.ts";
+import type { Door } from "../../lib/vitalcv-claim/types";
 
 /**
  * Four labelled doors only, after claim (transformation spine).

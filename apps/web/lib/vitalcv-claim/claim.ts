@@ -13,8 +13,8 @@
  * board, or writes a database; an unwired port blocks the claim honestly
  * instead of faking success.
  */
-import { isWellFormedNpi } from "./types.ts";
-import type { ConsentSummary, IsoDateTime } from "./types.ts";
+import { isWellFormedNpi } from "./types";
+import type { ConsentSummary, IsoDateTime } from "./types";
 
 /* ------------------------------ ports ---------------------------------- */
 
@@ -61,7 +61,11 @@ export interface ClaimRegistry {
   /** MUST be atomic (unique constraint on npi). Returns "conflict" if a
    *  concurrent claim won the race — the loser is blocked, never merged. */
   createAtomically(input: {
-    npi: string; userId: string; contact: ContactChannel;
+    npi: string; userId: string;
+    /** Absent only on the founder-concierge path: a claim can reach manual
+     *  review before any contact channel was collected, and the founder
+     *  holds the clinician's contact out of band. Never invent one. */
+    contact?: ContactChannel;
     consent: ConsentSummary; claimedAt: IsoDateTime;
   }): Promise<{ result: "created"; clinicianId: string } | { result: "conflict"; existing: ExistingClaim }>;
 }
@@ -83,7 +87,8 @@ export interface ClaimAuditEvent {
     | "claim_started" | "licence_mismatch" | "licence_unavailable"
     | "code_issued" | "code_incorrect" | "code_expired" | "code_locked"
     | "step_up_required" | "duplicate_blocked" | "duplicate_owner_notified"
-    | "duplicate_notify_failed" | "claimed" | "rejected";
+    | "duplicate_notify_failed" | "claimed" | "rejected"
+    | "operator_approved" | "operator_rejected" | "operator_denied";
   /** Safe detail only: never licence numbers, codes, or destinations. */
   detail?: string;
 }
@@ -98,8 +103,17 @@ export interface ClaimPolicy {
   consentVersion: string;
 }
 
+/** Who may act as a founder-concierge operator (Chris, reviewing by hand).
+ *  Injected, never hard-coded. Absent port = nobody is an operator:
+ *  operator decisions fail closed. */
+export interface OperatorChecker {
+  isOperator(userId: string): Promise<boolean> | boolean;
+}
+
 export interface ClaimDeps {
   registry: ClaimRegistry;
+  /** Optional on purpose: without it, operatorDecision always refuses. */
+  operators?: OperatorChecker;
   licence: LicenceMatcher;
   codes: OneTimeCodeProvider;
   identityProof: IdentityProofProvider;
@@ -129,6 +143,7 @@ export type ClaimEvent =
   | { type: "CODE_INCORRECT" }
   | { type: "CODE_CORRECT_NEEDS_STEP_UP" }
   | { type: "CLAIMED"; clinicianId: string; consent: ConsentSummary }
+  | { type: "OPERATOR_APPROVE"; clinicianId: string; consent: ConsentSummary }
   | { type: "DUPLICATE" }
   | { type: "REJECT"; reason: string };
 
@@ -169,8 +184,15 @@ export function transition(
       return e.type === "CLAIMED"
         ? { ok: true, state: { status: "claimed", npi: s.npi, clinicianId: e.clinicianId, consent: e.consent } }
         : { ok: false, state: s };
+    case "manual_review":
+      // Founder-concierge exit: an operator approval carries the same
+      // clinicianId + consent summary every other claimed transition does.
+      // REJECT (operator rejection) and DUPLICATE are handled above.
+      return e.type === "OPERATOR_APPROVE"
+        ? { ok: true, state: { status: "claimed", npi: s.npi, clinicianId: e.clinicianId, consent: e.consent } }
+        : { ok: false, state: s };
     default:
-      return { ok: false, state: s }; // manual_review exits only via DUPLICATE/REJECT above
+      return { ok: false, state: s };
   }
 }
 
@@ -281,6 +303,49 @@ export class ClaimService {
     const proof = await this.d.identityProof.status({ userId: s.userId, npi: s.npi });
     if (proof !== "satisfied") return s; // never trust a client claim of success
     return this.finalise(s, s.contact);
+  }
+
+  /** Founder-concierge decision on a claim waiting in manual review
+   *  (Chris's Dec 17 sprint ruling: the founder reviews by hand; there is
+   *  no self-serve identity partner in this path).
+   *
+   *  Fails closed: no operator port injected, or the caller is not on it,
+   *  and the state is returned unchanged (the refusal itself is audited).
+   *  Approval creates the claim through the same atomic registry write as
+   *  every other path, so a race or an earlier claim still blocks as a
+   *  duplicate and still notifies the existing owner. Audit detail carries
+   *  no licence numbers, codes, or contact destinations — the decision and
+   *  a plain reason only. */
+  async operatorDecision(
+    s: ClaimState,
+    decision: { operatorUserId: string; approve: boolean; reason?: string },
+  ): Promise<ClaimState> {
+    if (s.status !== "manual_review") return s;
+    const at = this.d.now().toISOString();
+    const isOperator = this.d.operators
+      ? await this.d.operators.isOperator(decision.operatorUserId)
+      : false;
+    if (!isOperator) {
+      await this.d.audit.append({ at, npi: s.npi, userId: decision.operatorUserId,
+        event: "operator_denied", detail: "Caller is not a claim operator." });
+      return s;
+    }
+    if (!decision.approve) {
+      const reason = decision.reason ?? "The founder review did not approve this claim.";
+      await this.d.audit.append({ at, npi: s.npi, userId: decision.operatorUserId,
+        event: "operator_rejected", detail: reason });
+      return transition(s, { type: "REJECT", reason }).state;
+    }
+    const consent: ConsentSummary = {
+      privateByDefault: true, matchesOn: false, sharedWith: [],
+      consentVersion: this.d.policy.consentVersion, acceptedAt: at,
+    };
+    const created = await this.d.registry.createAtomically(
+      { npi: s.npi, userId: s.userId, consent, claimedAt: at });
+    if (created.result === "conflict") return this.blockDuplicate(s, s.userId, created.existing);
+    await this.d.audit.append({ at, npi: s.npi, userId: decision.operatorUserId, event: "operator_approved" });
+    await this.d.audit.append({ at, npi: s.npi, userId: s.userId, event: "claimed" });
+    return transition(s, { type: "OPERATOR_APPROVE", clinicianId: created.clinicianId, consent }).state;
   }
 
   private async finalise(s: Extract<ClaimState, { userId: string }>, contact: ContactChannel): Promise<ClaimState> {

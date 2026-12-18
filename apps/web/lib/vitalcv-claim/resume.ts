@@ -5,8 +5,8 @@
  * never a payload: no licence numbers, codes, note bodies, or contact
  * destinations may be stored in it.
  */
-import type { Door, ResumeState } from "./types.ts";
-import type { Snoozes } from "./task-engine.ts";
+import type { Door, ResumeState } from "./types";
+import type { Snoozes } from "./task-engine";
 
 export interface ResumeStore {
   load(clinicianId: string): Promise<ResumeState | null>;

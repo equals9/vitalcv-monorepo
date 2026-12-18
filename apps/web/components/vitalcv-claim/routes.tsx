@@ -6,15 +6,15 @@
  * clinicianId. No client-supplied NPI or clinicianId is ever trusted.
  */
 import { redirect } from "next/navigation";
-import { requireSession } from "../../lib/vitalcv-claim/auth.ts";
-import type { AuthProvider } from "../../lib/vitalcv-claim/auth.ts";
-import type { ClaimRegistry } from "../../lib/vitalcv-claim/claim.ts";
-import type { ResumeStore, SnoozeStore } from "../../lib/vitalcv-claim/resume.ts";
-import { snoozeAction, deriveActions } from "../../lib/vitalcv-claim/task-engine.ts";
-import { buildRecord, buildToday } from "../../lib/vitalcv-claim/today.ts";
-import type { ClinicianRecord, ConsentSummary, RecordChange } from "../../lib/vitalcv-claim/types.ts";
-import { RecordView } from "./RecordView.tsx";
-import { TodayView } from "./TodayView.tsx";
+import { requireSession } from "../../lib/vitalcv-claim/auth";
+import type { AuthProvider } from "../../lib/vitalcv-claim/auth";
+import type { ClaimRegistry } from "../../lib/vitalcv-claim/claim";
+import type { ResumeStore, SnoozeStore } from "../../lib/vitalcv-claim/resume";
+import { snoozeAction, deriveActions } from "../../lib/vitalcv-claim/task-engine";
+import { buildRecord, buildToday } from "../../lib/vitalcv-claim/today";
+import type { ClinicianRecord, ConsentSummary, RecordChange } from "../../lib/vitalcv-claim/types";
+import { RecordView } from "./RecordView";
+import { TodayView } from "./TodayView";
 
 export interface ClinicianRouteDeps {
   auth: AuthProvider;

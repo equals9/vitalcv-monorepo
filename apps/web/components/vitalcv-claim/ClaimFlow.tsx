@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import type { CaLicenceDetails, ClaimState, ContactChannel } from "../../lib/vitalcv-claim/claim.ts";
+import type { CaLicenceDetails, ClaimState, ContactChannel } from "../../lib/vitalcv-claim/claim";
 
 /**
  * Claim UI. All effects are server actions supplied by the integrator,

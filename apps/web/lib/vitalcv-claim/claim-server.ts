@@ -5,8 +5,8 @@
  * licence, code, or step-up steps. Server actions must call this, never
  * ClaimService with a state object received from the browser.
  */
-import { ClaimService } from "./claim.ts";
-import type { CaLicenceDetails, ClaimState, ContactChannel } from "./claim.ts";
+import { ClaimService } from "./claim";
+import type { CaLicenceDetails, ClaimState, ContactChannel } from "./claim";
 
 export interface ClaimAttemptStore {
   load(attemptId: string): Promise<{ userId: string; state: ClaimState } | null>;
@@ -51,6 +51,22 @@ export class ClaimSessions {
     const s = await this.owned(attemptId, userId);
     const state = s.status === "rejected" && !s.npi ? s : await this.svc.completeStepUp(s);
     await this.store.save(attemptId, userId, state);
+    return { attemptId, state };
+  }
+
+  /** Founder-concierge decision. Deliberately NOT ownership-checked the
+   *  claimant's way: the operator acts on someone else's attempt, and the
+   *  operator check itself lives in ClaimService (injected OperatorChecker,
+   *  fails closed). The attempt row stays saved under the claimant's userId. */
+  async operatorDecision(
+    attemptId: string, operatorUserId: string,
+    decision: { approve: boolean; reason?: string },
+  ) {
+    const row = await this.store.load(attemptId);
+    if (!row)
+      return { attemptId, state: { status: "rejected", npi: "", reason: "This claim attempt is not yours or has expired." } as ClaimState };
+    const state = await this.svc.operatorDecision(row.state, { operatorUserId, ...decision });
+    await this.store.save(attemptId, row.userId, state);
     return { attemptId, state };
   }
 }

@@ -4,7 +4,7 @@
  * Deterministic: same record + same clock + same snoozes = same action.
  * No scores, no percentages, no opaque ranking.
  */
-import type { ClinicianRecord, EvidenceStatus, IsoDateTime, NextAction } from "./types.ts";
+import type { ClinicianRecord, EvidenceStatus, IsoDateTime, NextAction } from "./types";
 
 /** Fixed priority bands, lowest first. Documented so a clinician (or Chris)
  *  can always answer "why this, why now" from the band alone. */

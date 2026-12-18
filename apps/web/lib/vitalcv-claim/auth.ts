@@ -16,7 +16,7 @@
  *    the client can influence.
  * 4. Preview routes are public and must use PublicPreview only.
  */
-import type { ClaimRegistry } from "./claim.ts";
+import type { ClaimRegistry } from "./claim";
 
 export interface Session { userId: string }
 export interface AuthProvider { getSession(): Promise<Session | null> }
