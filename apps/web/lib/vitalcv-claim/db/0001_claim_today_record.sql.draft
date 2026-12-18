@@ -1,0 +1,60 @@
+-- UNAPPLIED DRAFT. Do not run as-is.
+-- This lane had no local checkout of equals9/vitalcv-monorepo, so table
+-- names, ORM (Prisma/Drizzle/raw), id types, and existing clinician/consent
+-- tables are UNCONFIRMED. Reconcile against the real schema first; reuse
+-- existing tables where they exist. Postgres assumed (Railway path).
+-- Non-negotiables whatever the ORM: UNIQUE(npi) on claims (atomic claim),
+-- UNIQUE(user_id) for barebones one-record-per-account, append-only audit,
+-- no licence numbers / codes / contact destinations in audit or resume.
+
+create table clinician_claims (
+  clinician_id text primary key,
+  npi text not null unique check (npi ~ '^[0-9]{10}$'),
+  user_id text not null unique,           -- Clerk (or other) user id
+  credential text not null check (credential = 'PA-C'),
+  state text not null check (state = 'CA'),
+  contact_kind text not null check (contact_kind in ('email','phone')),
+  contact_destination text not null,      -- private; encrypt at rest per repo policy
+  consent_version text not null,
+  consent_accepted_at timestamptz not null,
+  matches_on boolean not null default false,
+  claimed_at timestamptz not null
+);
+
+create table claim_attempts (              -- server-side ClaimSessions state
+  attempt_id text primary key,
+  user_id text not null,
+  state jsonb not null,                    -- never contains licence number or code
+  updated_at timestamptz not null default now(),
+  expires_at timestamptz not null          -- integrator sets, e.g. +30 minutes
+);
+
+create table claim_audit (                 -- append-only; visible timeline source
+  id bigint generated always as identity primary key,
+  at timestamptz not null,
+  npi text not null,
+  user_id text not null,
+  event text not null,
+  detail text                              -- safe detail only, see claim.ts
+);
+-- Enforce append-only with repo-appropriate revoke/trigger; do not rely on app code.
+
+create table clinician_resume (
+  clinician_id text primary key references clinician_claims(clinician_id),
+  door text not null check (door in ('today','record','cv','matches')),
+  label text not null check (char_length(label) <= 120),
+  href text not null check (href like '/%' and href not like '//%'),
+  step text check (step ~ '^[a-z0-9-]{1,64}$'),
+  updated_at timestamptz not null
+);
+
+create table task_snoozes (
+  clinician_id text not null references clinician_claims(clinician_id),
+  action_id text not null,
+  snoozed_until timestamptz not null,
+  primary key (clinician_id, action_id)
+);
+
+-- Consent shares (empty at claim) and record facts/gaps/changes belong to
+-- the record/consent lanes' real tables; Today reads them via the loader
+-- interfaces in routes.tsx rather than duplicating a schema here.
