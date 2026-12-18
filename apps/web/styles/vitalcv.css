@@ -1,0 +1,240 @@
+/*
+ * VitalCV design foundation — cover + public preview slice.
+ * Near-monochrome ink / white / grey. Navy is the only interactive accent.
+ * Hairlines and whitespace do the structure. Meaning is never carried by
+ * colour, motion, or hover alone.
+ *
+ * INTEGRATION WARNING (integration plan, 2026-12-11): the repo already has
+ * 343 global token declarations / 254 distinct tokens / 15 silent overrides.
+ * These --vcv-* tokens are scoped so the slice can be reviewed as-is, but
+ * they must be folded into the canonical token file and the duplicates
+ * deleted in the same program. Do not let this become a third design system.
+ */
+
+.vcv {
+  --vcv-ink: #141414;
+  --vcv-ink-2: #3d3d3d;        /* secondary text, > 7:1 on paper */
+  --vcv-ink-3: #555555;        /* smallest text floor, > 7:1 on paper */
+  --vcv-paper: #ffffff;
+  --vcv-paper-2: #f6f6f6;
+  --vcv-hairline: #d9d9d9;     /* rules only, never text */
+  --vcv-navy: #1b3a6b;         /* interactive accent, the only colour */
+  --vcv-navy-ink: #ffffff;
+  --vcv-font: Archivo, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --vcv-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --vcv-measure: 42rem;
+  --vcv-space: clamp(1.25rem, 4vw, 2.5rem);
+  --vcv-radius: 2px;           /* near-square; this is a record, not a toy */
+
+  background: var(--vcv-paper);
+  color: var(--vcv-ink);
+  font-family: var(--vcv-font);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (prefers-color-scheme: dark) {
+  .vcv {
+    --vcv-ink: #f2f2f2;
+    --vcv-ink-2: #d4d4d4;
+    --vcv-ink-3: #bdbdbd;
+    --vcv-paper: #111111;
+    --vcv-paper-2: #1a1a1a;
+    --vcv-hairline: #333333;
+    --vcv-navy: #a9c2ec;
+    --vcv-navy-ink: #111111;
+  }
+}
+
+.vcv *, .vcv *::before, .vcv *::after { box-sizing: border-box; }
+
+.vcv-shell {
+  max-width: var(--vcv-measure);
+  margin: 0 auto;
+  padding: var(--vcv-space);
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+
+.vcv a { color: var(--vcv-navy); text-underline-offset: 0.18em; }
+.vcv :focus-visible {
+  outline: 2px solid var(--vcv-navy);
+  outline-offset: 3px;
+}
+
+.vcv-skip {
+  position: absolute; left: -9999px; top: 0;
+  background: var(--vcv-paper); color: var(--vcv-ink);
+  padding: 0.6rem 1rem; border: 1px solid var(--vcv-ink);
+}
+.vcv-skip:focus { left: 1rem; top: 1rem; z-index: 10; }
+
+/* Chrome: wordmark small, definition loud. */
+.vcv-chrome {
+  display: flex; justify-content: space-between; align-items: baseline;
+  gap: 1rem; padding-bottom: 1rem;
+  border-bottom: 1px solid var(--vcv-hairline);
+}
+.vcv-wordmark { font-weight: 650; letter-spacing: -0.01em; color: var(--vcv-ink); text-decoration: none; }
+.vcv-privacy-state { color: var(--vcv-ink-3); font-size: 0.875rem; }
+
+/* Entry thread: 1 See · 2 Claim · 3 Get in order. Words, not dots alone. */
+.vcv-thread {
+  list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem;
+  margin: 1.25rem 0 0; padding: 0; font-size: 0.9375rem; color: var(--vcv-ink-3);
+}
+.vcv-thread [aria-current="step"] { color: var(--vcv-ink); font-weight: 650; }
+.vcv-thread .vcv-thread-done { color: var(--vcv-ink-2); }
+
+.vcv-headline {
+  font-size: clamp(1.9rem, 5.5vw, 3rem);
+  line-height: 1.12; letter-spacing: -0.025em; font-weight: 600;
+  margin: clamp(2rem, 8vh, 4.5rem) 0 1.25rem; text-wrap: balance;
+}
+.vcv-title {
+  font-size: clamp(1.6rem, 4.5vw, 2.25rem);
+  line-height: 1.15; letter-spacing: -0.02em; font-weight: 600;
+  margin: 2rem 0 0.5rem;
+}
+.vcv-mechanism { font-size: 1.1875rem; color: var(--vcv-ink-2); max-width: 36rem; margin: 0; }
+.vcv-job { color: var(--vcv-ink-2); margin: 0 0 1.5rem; }
+.vcv-microtrust { color: var(--vcv-ink-2); font-size: 0.9375rem; margin-top: 0.9rem; }
+.vcv-quiet { color: var(--vcv-ink-3); font-size: 0.9375rem; }
+
+.vcv-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; margin-top: 2rem; }
+.vcv-button {
+  display: inline-block; background: var(--vcv-navy); color: var(--vcv-navy-ink);
+  border: 1px solid var(--vcv-navy); border-radius: var(--vcv-radius);
+  padding: 0.8rem 1.4rem; font: inherit; font-weight: 600;
+  text-decoration: none; cursor: pointer; min-height: 48px;
+}
+.vcv-button-quiet {
+  background: transparent; color: var(--vcv-ink);
+  border: 1px solid var(--vcv-hairline);
+}
+.vcv a.vcv-button { color: var(--vcv-navy-ink); }
+.vcv a.vcv-button-quiet { color: var(--vcv-ink); }
+
+.vcv-section { margin-top: 3rem; border-top: 1px solid var(--vcv-hairline); padding-top: 1.5rem; }
+.vcv-section > h2 {
+  font-size: 0.8125rem; text-transform: uppercase; letter-spacing: 0.12em;
+  color: var(--vcv-ink-3); margin: 0 0 1.25rem; font-weight: 650;
+}
+
+.vcv-outcomes { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.25rem; }
+@media (min-width: 40rem) { .vcv-outcomes { grid-template-columns: repeat(3, 1fr); } }
+.vcv-outcomes h3 { margin: 0 0 0.3rem; font-size: 1.0625rem; }
+.vcv-outcomes p { margin: 0; color: var(--vcv-ink-2); font-size: 0.9688rem; }
+
+.vcv-steps { margin: 0; padding-left: 1.4rem; display: grid; gap: 0.4rem; color: var(--vcv-ink-2); }
+
+/* Anatomy of a fact: the shape of a line, with no invented clinician. */
+.vcv-anatomy { width: 100%; border-collapse: collapse; font-size: 0.9688rem; }
+.vcv-anatomy th, .vcv-anatomy td {
+  text-align: left; vertical-align: top;
+  padding: 0.65rem 0.75rem 0.65rem 0; border-top: 1px solid var(--vcv-hairline);
+}
+.vcv-anatomy th { font-weight: 650; white-space: nowrap; }
+.vcv-anatomy td { color: var(--vcv-ink-2); }
+
+.vcv-footer {
+  margin-top: auto; padding-top: 3rem; color: var(--vcv-ink-3);
+  font-size: 0.9375rem; display: grid; gap: 0.5rem;
+}
+.vcv-footer nav { display: flex; flex-wrap: wrap; gap: 1.25rem; margin-top: 0.75rem; }
+
+/* Forms: one loud field, label always visible. */
+.vcv-field { display: grid; gap: 0.45rem; margin-top: 1.5rem; max-width: 26rem; }
+.vcv-field label { font-weight: 650; }
+.vcv-field .vcv-hint { color: var(--vcv-ink-3); font-size: 0.9375rem; }
+.vcv-input, .vcv-select {
+  font: inherit; color: var(--vcv-ink); background: var(--vcv-paper);
+  border: 1px solid var(--vcv-ink-3); border-radius: var(--vcv-radius);
+  padding: 0.75rem 0.9rem; min-height: 52px; width: 100%;
+}
+.vcv-input-npi { font-family: var(--vcv-mono); font-size: 1.375rem; letter-spacing: 0.08em; }
+.vcv-error {
+  border-left: 3px solid var(--vcv-ink); padding: 0.25rem 0 0.25rem 1rem;
+  margin-top: 1.25rem; max-width: 36rem;
+}
+.vcv-error p { margin: 0; }
+
+.vcv-fold { border-top: 1px solid var(--vcv-hairline); margin-top: 2.5rem; padding-top: 1rem; }
+.vcv-fold > summary {
+  cursor: pointer; font-weight: 600; color: var(--vcv-navy);
+  padding: 0.5rem 0; min-height: 48px;
+}
+
+/* Preview record */
+.vcv-boundary {
+  border: 1px solid var(--vcv-hairline); background: var(--vcv-paper-2);
+  padding: 0.9rem 1.1rem; margin-top: 1.5rem; font-size: 0.9688rem; color: var(--vcv-ink-2);
+}
+.vcv-name { font-size: clamp(1.9rem, 5vw, 2.6rem); letter-spacing: -0.02em; line-height: 1.12; margin: 2rem 0 0.35rem; font-weight: 600; }
+.vcv-identity-line { color: var(--vcv-ink-2); margin: 0; }
+.vcv-npi-line { font-family: var(--vcv-mono); color: var(--vcv-ink-3); font-size: 0.9375rem; margin-top: 0.35rem; }
+.vcv-summary { margin: 1.75rem 0 0; color: var(--vcv-ink-2); }
+
+.vcv-facts { list-style: none; margin: 0; padding: 0; }
+.vcv-fact { border-top: 1px solid var(--vcv-hairline); padding: 1.1rem 0; }
+.vcv-fact-head { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; align-items: baseline; justify-content: space-between; }
+.vcv-fact-label { font-size: 0.8125rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--vcv-ink-3); font-weight: 650; }
+.vcv-fact-value { font-size: 1.1875rem; margin: 0.3rem 0 0; }
+.vcv-fact-gap { font-size: 1.1875rem; margin: 0.3rem 0 0; color: var(--vcv-ink-2); } /* gaps at equal size */
+.vcv-attribution { color: var(--vcv-ink-3); font-size: 0.9063rem; margin: 0.35rem 0 0; }
+.vcv-status { font-size: 0.9063rem; white-space: nowrap; }
+.vcv-status code { font-family: var(--vcv-mono); font-size: 0.78rem; color: var(--vcv-ink-3); margin-left: 0.5rem; }
+.vcv-conflicts { margin: 0.75rem 0 0; padding: 0 0 0 1rem; border-left: 1px solid var(--vcv-hairline); list-style: none; display: grid; gap: 0.6rem; }
+.vcv-fact details { margin-top: 0.5rem; }
+.vcv-fact summary { cursor: pointer; color: var(--vcv-navy); font-size: 0.9375rem; padding: 0.35rem 0; }
+
+.vcv-sources { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.55rem; color: var(--vcv-ink-2); font-size: 0.9688rem; }
+.vcv-candidates { list-style: none; margin: 0; padding: 0; }
+.vcv-candidates li { border-top: 1px solid var(--vcv-hairline); padding: 1.1rem 0; }
+.vcv-candidates .vcv-candidate-name { font-size: 1.1875rem; font-weight: 600; }
+
+.vcv-state { margin-top: 2.5rem; max-width: 36rem; }
+.vcv-state h2 { font-size: 1.375rem; letter-spacing: -0.015em; margin: 0 0 0.6rem; }
+.vcv-state p { color: var(--vcv-ink-2); }
+
+/*
+ * Motion: continuity only. Native scrolling, no hijack, no snap, nothing
+ * moves that carries meaning. Sections settle in as they enter where the
+ * browser supports scroll-driven animation; everywhere else they are
+ * simply present (base state is fully visible, never opacity: 0).
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .vcv-button, .vcv a { transition: opacity 160ms ease; }
+  .vcv-button:hover { opacity: 0.88; }
+  @supports (animation-timeline: view()) {
+    .vcv-section {
+      animation: vcv-settle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+  @keyframes vcv-settle {
+    from { opacity: 0.35; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vcv *, .vcv *::before, .vcv *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .vcv-button, .vcv-input, .vcv-select, .vcv-boundary { border: 1px solid ButtonText; }
+  .vcv :focus-visible { outline: 2px solid Highlight; }
+}
+
+@media print {
+  .vcv-actions, .vcv-fold, .vcv-skip { display: none; }
+  .vcv-shell { min-height: auto; max-width: none; }
+}
