@@ -1,0 +1,23 @@
+/* Lane 5 fallback styling ONLY, carried into the repo unchanged in scope so
+   the presentational components render as designed. Integration rule
+   (2026-12-11 plan): do not add a third design system — when these views are
+   wired into a route, re-point these class hooks at the repo's canonical
+   tokens/components and delete this file in that same change.
+   Baseline keeps: near-monochrome ink/white/grey, navy only as interactive
+   accent, hairlines/whitespace, no green/gradients/glow/blur/pulse. */
+.vcv-lane5 { color: #111; max-width: 46rem; line-height: 1.55; }
+.vcv-lane5 h2 { font-size: .85rem; letter-spacing: .12em; text-transform: uppercase;
+  border-bottom: 1px solid #ddd; padding-bottom: .35rem; margin: 2.2rem 0 .8rem; }
+.vcv-lane5 h3 { font-size: 1rem; margin: 1.1rem 0 .1rem; }
+.vcv-lane5 a, .vcv-lane5 button { color: #1b2a4a; }
+.vcv-lane5 button { background: none; border: 1px solid #1b2a4a; border-radius: 999px;
+  padding: .45rem 1rem; cursor: pointer; }
+.vcv-lane5 button:disabled { color: #888; border-color: #ccc; cursor: default; }
+.vcv-lane5 button:focus-visible, .vcv-lane5 a:focus-visible { outline: 2px solid #1b2a4a; outline-offset: 2px; }
+.vcv-job { color: #333; }
+.vcv-meta, .vcv-provenance { color: #555; font-size: .85rem; }
+.vcv-gap { color: #555; border-left: 2px solid #ccc; padding-left: .7rem; }
+.vcv-actions { display: flex; gap: .7rem; margin-top: 1rem; flex-wrap: wrap; }
+.vcv-lane5 [data-authorship="clinician_entered"] .vcv-provenance { font-style: italic; }
+@media (prefers-reduced-motion: reduce) { .vcv-lane5 * { transition: none !important; animation: none !important; } }
+@media print { .vcv-lane5 button { display: none; } }
