@@ -1,0 +1,101 @@
+# Staging Verify — VitalCV Wave-1 Step 1 (PR #1518, stacked on #1517)
+#
+# Purpose: give the cover/preview slice an isolated, $0 CI gate that is NOT
+# poisoned by main's 37 pre-existing test failures (see
+# INTEGRATION-MANIFEST-2026-12-17.md). This workflow runs ONLY:
+#   1. pnpm install (refreshes pnpm-lock.yaml linkage for @vitalcv/proof-engine)
+#   2. @vitalcv/proof-engine tests (PR #1517)
+#   3. The doctrine linter (Canon 2026-12-20 claim discipline)
+#   4. prisma generate + next build for @vitalcv/web
+#   5. The three scoped slice Vitest suites for PR #1518, named explicitly
+#   6. Playwright capture of /preview-review and /preview (rendered evidence)
+#
+# This is a STAGING gate only. It is not a production GO and does not deploy.
+
+name: staging-verify
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'apps/web/app/preview/**'
+      - 'apps/web/app/preview-review/**'
+      - 'apps/web/components/vitalcv/**'
+      - 'apps/web/lib/vitalcv/**'
+      - 'apps/web/styles/vitalcv.css'
+      - 'apps/web/__tests__/vitalcv-preview*.test.ts'
+      - 'apps/web/package.json'
+      - 'packages/proof-engine/**'
+      - 'scripts/doctrine-lint.mjs'
+      - 'scripts/capture-preview.mjs'
+      - '.github/workflows/staging-verify.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  staging-verify:
+    name: Slice gate (#1517 + #1518)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DATABASE_URL: 'postgresql://dummy:dummy@127.0.0.1:5432/dummy'
+      NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ''
+      CLERK_SECRET_KEY: ''
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.6.1
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Install (lockfile refresh for @vitalcv/proof-engine)
+        run: pnpm install --no-frozen-lockfile
+
+      - name: Proof Engine tests (#1517)
+        run: pnpm --filter @vitalcv/proof-engine test
+
+      - name: Doctrine lint (Canon 2026-12-20)
+        run: node scripts/doctrine-lint.mjs
+
+      - name: Prisma generate (@vitalcv/web)
+        run: pnpm --filter @vitalcv/web exec prisma generate
+
+      - name: Build web (@vitalcv/web)
+        run: pnpm --filter @vitalcv/web build
+
+      - name: Scoped slice Vitest suites (#1518)
+        working-directory: apps/web
+        run: >-
+          npx vitest run
+          __tests__/vitalcv-preview.test.ts
+          __tests__/vitalcv-preview-provider.test.ts
+          __tests__/vitalcv-preview-source-laws.test.ts
+
+      - name: Install Playwright Chromium
+        working-directory: apps/web
+        run: npx playwright install --with-deps chromium
+
+      - name: Capture preview screenshots (rendered evidence)
+        run: node scripts/capture-preview.mjs
+
+      - name: Upload screenshot artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: preview-screenshots
+          path: artifacts/preview-screenshots/
+          if-no-files-found: warn
