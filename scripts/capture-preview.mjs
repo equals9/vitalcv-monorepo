@@ -113,6 +113,18 @@ try {
       if (!res || res.status() >= 400) {
         throw new Error(`/${route} returned HTTP ${res?.status()}`);
       }
+      // Suppress animation for the capture: cover sections settle via
+      // scroll-driven animation (animation-timeline: view() in
+      // styles/vitalcv.css), so a fullPage screenshot records below-fold
+      // sections at their entry opacity (0.35, washed out) instead of
+      // the finished state a reader sees. Scrolling first does not help
+      // (returning to top resets entry state) and Playwright's
+      // animations:'disabled' does not fast-forward scroll timelines —
+      // both verified byte-identical to the washed capture 2026-12-21.
+      // With animation suppressed the capture is byte-identical to the
+      // reduced-motion render: final-state evidence. Motion itself is
+      // judged live / by recording, not from these stills.
+      await page.addStyleTag({ content: '* { animation: none !important; }' });
       const file = join(outDir, `${route}-${shot.name}.png`);
       await page.screenshot({ path: file, fullPage: true });
       console.log(`capture-preview: wrote ${file}`);
