@@ -45,6 +45,7 @@
     "@vitalcv/ingest": "workspace:*",
     "@vitalcv/issuer-sdk": "workspace:*",
     "@vitalcv/licensure": "workspace:*",
+    "@vitalcv/proof-engine": "workspace:*",
     "@vitalcv/psv": "workspace:*",
     "@vitalcv/shared": "workspace:*",
     "@vitalcv/source-adapters": "workspace:*",
