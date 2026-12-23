@@ -44,6 +44,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
+      # prisma generate needs a syntactically valid DATABASE_URL even though
+      # nothing connects. The cover/preview slice is DB-free by design; the
+      # dummy URL never leaves the runner.
+      # Clerk keys are CLEARED, not placeholdered: @clerk/nextjs middleware
+      # throws on malformed publishable keys ("pk_test_..." strings are
+      # rejected at import). With no key, the middleware is inert and the
+      # public preview routes render. This matches the repo's own e2e
+      # config, which does the same thing.
       DATABASE_URL: 'postgresql://dummy:dummy@127.0.0.1:5432/dummy'
       NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ''
       CLERK_SECRET_KEY: ''
@@ -62,6 +70,9 @@ jobs:
           node-version: 20
           cache: pnpm
 
+      # --no-frozen-lockfile: this run also refreshes pnpm-lock.yaml so the
+      # @vitalcv/proof-engine workspace linkage is recorded. The refreshed
+      # lockfile is inspected from the run, not committed by the workflow.
       - name: Install (lockfile refresh for @vitalcv/proof-engine)
         run: pnpm install --no-frozen-lockfile
 
@@ -75,8 +86,11 @@ jobs:
         run: pnpm --filter @vitalcv/web exec prisma generate
 
       - name: Build web (@vitalcv/web)
-        run: pnpm --filter @vitalcv/web build
+        run: pnpm turbo run build --filter @vitalcv/web
 
+      # The three suites that belong to this slice. Do not widen this list
+      # without a founder ruling; main's other suites carry pre-existing
+      # failures that are not this PR's debt.
       - name: Scoped slice Vitest suites (#1518)
         working-directory: apps/web
         run: >-
