@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { VITALCV_COPY } from "@/lib/vitalcv/copy";
 import {
   STATUS_GLYPH,
@@ -153,7 +154,7 @@ export function PublicPreview({
         <div className="vcv-error" role="status">
           <p>
             This preview is more than a day old, so public sources may have
-            changed since. <a href={`/preview?npi=${record.npi}`}>Read them again</a>{" "}
+            changed since. <Link href={`/preview?npi=${record.npi}`}>Read them again</Link>{" "}
             before relying on it.
           </p>
         </div>
@@ -192,7 +193,7 @@ export function PublicPreview({
       <section className="vcv-section" aria-labelledby="vcv-wrong">
         <h2 id="vcv-wrong">If something is wrong</h2>
         <p>
-          <a href="/preview">This isn&apos;t me</a>
+          <Link href="/preview">This isn&apos;t me</Link>
           <span className="vcv-quiet">
             {" "}— start again with a different NPI or name. Nothing was saved.
           </span>
@@ -219,10 +220,10 @@ export function PublicPreview({
         </p>
         {claimBaseHref ? (
           <div className="vcv-actions">
-            <a className="vcv-button" href={buildClaimHref(claimBaseHref, record.npi)}>
+            <Link className="vcv-button" href={buildClaimHref(claimBaseHref, record.npi)}>
               This is me — claim my record
-            </a>
-            <a href="/">{VITALCV_COPY.notNow}</a>
+            </Link>
+            <Link href="/">{VITALCV_COPY.notNow}</Link>
           </div>
         ) : (
           <p className="vcv-quiet">
@@ -250,9 +251,9 @@ export function PreviewUnavailable({
       <p>{reason}</p>
       <SourceList sources={sources} />
       <div className="vcv-actions">
-        <a className="vcv-button vcv-button-quiet" href="/preview">
+        <Link className="vcv-button vcv-button-quiet" href="/preview">
           Start again
-        </a>
+        </Link>
       </div>
     </div>
   );
@@ -275,9 +276,9 @@ export function PreviewNotFound({
       </p>
       <SourceList sources={sources} />
       <div className="vcv-actions">
-        <a className="vcv-button vcv-button-quiet" href="/preview">
+        <Link className="vcv-button vcv-button-quiet" href="/preview">
           Try a different NPI, or search by name
-        </a>
+        </Link>
       </div>
     </div>
   );
@@ -290,9 +291,9 @@ export function PreviewError({ message }: { message: string }) {
       <p role="alert">{message}</p>
       <p className="vcv-quiet">Nothing was saved and no account was created.</p>
       <div className="vcv-actions">
-        <a className="vcv-button vcv-button-quiet" href="/preview">
+        <Link className="vcv-button vcv-button-quiet" href="/preview">
           Start again
-        </a>
+        </Link>
       </div>
     </div>
   );
@@ -343,9 +344,9 @@ export function CandidateList({
                   : "not checked yet"}
               </p>
               <div className="vcv-actions" style={{ marginTop: "0.75rem" }}>
-                <a className="vcv-button vcv-button-quiet" href={`/preview?npi=${candidate.npi}`}>
+                <Link className="vcv-button vcv-button-quiet" href={`/preview?npi=${candidate.npi}`}>
                   This is me — see this record
-                </a>
+                </Link>
               </div>
             </li>
           ))}
@@ -356,7 +357,7 @@ export function CandidateList({
         <SourceList sources={sources} />
       </section>
       <div className="vcv-actions">
-        <a href="/preview">None of these — search again</a>
+        <Link href="/preview">None of these — search again</Link>
       </div>
     </>
   );

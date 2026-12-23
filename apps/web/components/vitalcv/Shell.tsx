@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { VITALCV_COPY } from "@/lib/vitalcv/copy";
 
 /**
@@ -44,9 +45,9 @@ export function Shell({
       </a>
       <div className="vcv-shell">
         <header className="vcv-chrome">
-          <a className="vcv-wordmark" href="/">
+          <Link className="vcv-wordmark" href="/">
             {VITALCV_COPY.wordmark}
-          </a>
+          </Link>
           <span className="vcv-privacy-state">Matches off — private</span>
         </header>
         {thread ? <EntryThread current={thread} /> : null}
